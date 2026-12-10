@@ -1,0 +1,43 @@
+@TaskApi_HostAddress = http://localhost:5210
+
+### 1. Получить все задачи (изначально пустой массив)
+GET {{TaskApi_HostAddress}}/api/tasks
+Accept: application/json
+
+### 2. Создать новую задачу (кириллица в заголовке)
+POST {{TaskApi_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Изучить Minimal API",
+  "isCompleted": false
+}
+
+### 3. Создать ещё одну задачу
+POST {{TaskApi_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Написать тесты в .http",
+  "isCompleted": true
+}
+
+### 4. Получить задачу по ID = 1
+GET {{TaskApi_HostAddress}}/api/tasks/1
+Accept: application/json
+
+### 5. Обновить задачу с ID = 1
+PUT {{TaskApi_HostAddress}}/api/tasks/1
+Content-Type: application/json
+
+{
+  "id": 1,
+  "title": "Изучить Minimal API (обновлено)",
+  "isCompleted": true
+}
+
+### 6. Удалить задачу с ID = 2
+DELETE {{TaskApi_HostAddress}}/api/tasks/2
+
+### 7. Попытаться получить удалённую задачу (ожидается 404)
+GET {{TaskApi_HostAddress}}/api/tasks/2
