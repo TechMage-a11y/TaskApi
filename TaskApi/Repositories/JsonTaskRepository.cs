@@ -1,19 +1,13 @@
-using System.Text.Encodings.Web;
 using System.Text.Json;
-using System.Text.Unicode;
 using TaskApi.Models;
+using TaskApi.Serialization;
 
 namespace TaskApi.Repositories;
 
 public class JsonTaskRepository : ITaskRepository
 {
     private readonly string _filePath;
-    private readonly JsonSerializerOptions _jsonOptions = new()
-    {
-        WriteIndented = true,
-        PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-        Encoder = JavaScriptEncoder.Create(UnicodeRanges.All)
-    };
+    private readonly JsonSerializerOptions _jsonOptions = JsonOptionsFactory.Create(writeIndented: true);
 
     public JsonTaskRepository(IWebHostEnvironment env)
     {
@@ -34,7 +28,10 @@ public class JsonTaskRepository : ITaskRepository
     public async Task<TaskItem> CreateAsync(TaskItem task)
     {
         var tasks = await ReadFromFileAsync();
+        var now = DateTimeOffset.UtcNow;
         task.Id = tasks.Any() ? tasks.Max(t => t.Id) + 1 : 1;
+        task.CreatedAt = now;
+        task.UpdatedAt = now;
         tasks.Add(task);
         await WriteToFileAsync(tasks);
         return task;
@@ -48,9 +45,28 @@ public class JsonTaskRepository : ITaskRepository
 
         existing.Title = task.Title;
         existing.IsCompleted = task.IsCompleted;
+        existing.Description = task.Description;
+        existing.Priority = task.Priority;
+        existing.UpdatedAt = DateTimeOffset.UtcNow;
 
         await WriteToFileAsync(tasks);
         return true;
+    }
+
+    public async Task<TaskItem?> PatchAsync(int id, TaskPatchRequest patch)
+    {
+        var tasks = await ReadFromFileAsync();
+        var existing = tasks.FirstOrDefault(t => t.Id == id);
+        if (existing is null) return null;
+
+        if (patch.Title is not null) existing.Title = patch.Title;
+        if (patch.Description is not null) existing.Description = patch.Description;
+        if (patch.IsCompleted.HasValue) existing.IsCompleted = patch.IsCompleted.Value;
+        if (patch.Priority.HasValue) existing.Priority = patch.Priority.Value;
+        existing.UpdatedAt = DateTimeOffset.UtcNow;
+
+        await WriteToFileAsync(tasks);
+        return existing;
     }
 
     public async Task<bool> DeleteAsync(int id)

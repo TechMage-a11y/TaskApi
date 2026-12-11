@@ -1,0 +1,168 @@
+@TaskApi_HostAddress = http://localhost:5210
+
+### 1. Создать первую задачу (кириллица)
+POST {{TaskApi_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Купить молоко",
+  "description": "Зайти в магазин у дома",
+  "isCompleted": false,
+  "priority": 3
+}
+
+### 2. Создать вторую задачу
+POST {{TaskApi_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Подготовить отчёт",
+  "description": "Отчёт по проекту TaskApi",
+  "isCompleted": true,
+  "priority": 5
+}
+
+### 3. Создать третью задачу
+POST {{TaskApi_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Позвонить врачу",
+  "description": "Записаться на приём",
+  "isCompleted": false,
+  "priority": 2
+}
+
+### 4. Создать четвёртую задачу
+POST {{TaskApi_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Прочитать книгу",
+  "description": "Продолжить читать вечером",
+  "isCompleted": true,
+  "priority": 1
+}
+
+### 5. Создать пятую задачу
+POST {{TaskApi_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Завершить лабораторную",
+  "description": "Проверить фильтрацию и поиск по кириллице",
+  "isCompleted": false,
+  "priority": 4
+}
+
+### Фильтр по статусу выполнения
+GET {{TaskApi_HostAddress}}/api/tasks?isCompleted=true
+Accept: application/json
+
+### Фильтр по минимальному приоритету
+GET {{TaskApi_HostAddress}}/api/tasks?minPriority=4
+Accept: application/json
+
+### Поиск по кириллическому тексту в заголовке или описании
+GET {{TaskApi_HostAddress}}/api/tasks?search=%D0%BA%D0%BD%D0%B8%D0%B3%D1%83
+Accept: application/json
+
+### Сортировка по id по возрастанию
+GET {{TaskApi_HostAddress}}/api/tasks?sortBy=id&sortDir=asc
+
+### Сортировка по id по убыванию
+GET {{TaskApi_HostAddress}}/api/tasks?sortBy=id&sortDir=desc
+
+### Сортировка по title по возрастанию
+GET {{TaskApi_HostAddress}}/api/tasks?sortBy=title&sortDir=asc
+
+### Сортировка по title по убыванию
+GET {{TaskApi_HostAddress}}/api/tasks?sortBy=title&sortDir=desc
+
+### Сортировка по priority по возрастанию
+GET {{TaskApi_HostAddress}}/api/tasks?sortBy=priority&sortDir=asc
+
+### Сортировка по priority по убыванию
+GET {{TaskApi_HostAddress}}/api/tasks?sortBy=priority&sortDir=desc
+
+### Сортировка по createdAt по возрастанию
+GET {{TaskApi_HostAddress}}/api/tasks?sortBy=createdAt&sortDir=asc
+
+### Сортировка по createdAt по убыванию
+GET {{TaskApi_HostAddress}}/api/tasks?sortBy=createdAt&sortDir=desc
+
+### Пагинация: корректные параметры
+GET {{TaskApi_HostAddress}}/api/tasks?page=1&pageSize=3
+Accept: application/json
+
+### Пагинация: page=0, ожидается 400 Bad Request
+GET {{TaskApi_HostAddress}}/api/tasks?page=0
+
+### Пагинация: pageSize=1000, ожидается 400 Bad Request
+GET {{TaskApi_HostAddress}}/api/tasks?pageSize=1000
+
+### PATCH: обновить только title первой созданной задачи
+PATCH {{TaskApi_HostAddress}}/api/tasks/{{createFirst.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "title": "Купить молоко и хлеб"
+}
+
+### PATCH: обновить только priority первой созданной задачи
+PATCH {{TaskApi_HostAddress}}/api/tasks/{{createFirst.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "priority": 5
+}
+
+### PATCH несуществующей задачи, ожидается 404 Not Found
+PATCH {{TaskApi_HostAddress}}/api/tasks/2147483647
+Content-Type: application/json
+
+{
+  "title": "Несуществующая задача"
+}
+
+### PATCH с некорректным приоритетом, ожидается 400 Bad Request
+PATCH {{TaskApi_HostAddress}}/api/tasks/{{createFirst.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "priority": 10
+}
+
+### Статистика после создания и обновления задач
+GET {{TaskApi_HostAddress}}/api/tasks/stats
+Accept: application/json
+
+### POST с пустым title, ожидается 400 Bad Request
+POST {{TaskApi_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "   ",
+  "priority": 1
+}
+
+### POST с priority=10, ожидается 400 Bad Request
+POST {{TaskApi_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "Некорректный приоритет",
+  "priority": 10
+}
+
+### POST с title длиной более 200 символов, ожидается 400 Bad Request
+POST {{TaskApi_HostAddress}}/api/tasks
+Content-Type: application/json
+
+{
+  "title": "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz",
+  "priority": 1
+}
+
+# После выполнения запросов откройте TaskApi/tasks.json и проверьте поля camelCase,
+# читаемую кириллицу, а также CreatedAt и UpdatedAt в формате ISO 8601.
