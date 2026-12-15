@@ -14,9 +14,14 @@
 	<Grid RowDefinitions="Auto,Auto,Auto,*,Auto" Margin="16" RowSpacing="12">
 
 		<!-- Заголовок и кнопка обновления -->
-		<Grid Grid.Row="0" ColumnDefinitions="*,Auto">
+		<Grid Grid.Row="0" ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
 			<TextBlock Text="Список задач" FontSize="24" FontWeight="SemiBold" />
-			<Button Grid.Column="1" Content="Обновить" Command="{Binding LoadCommand}" />
+			<ComboBox Grid.Column="1"
+					  Width="150"
+					  ItemsSource="{Binding FilterOptions}"
+					  SelectedItem="{Binding SelectedFilter, Mode=TwoWay}"
+					  IsEnabled="{Binding !IsLoading}" />
+			<Button Grid.Column="2" Content="Обновить" Command="{Binding LoadCommand}" />
 		</Grid>
 
 		<!-- Форма добавления задачи -->

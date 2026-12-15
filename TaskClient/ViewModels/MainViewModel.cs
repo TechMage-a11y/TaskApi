@@ -17,6 +17,18 @@ public partial class MainViewModel : ViewModelBase
 
     public ObservableCollection<TaskItem> Tasks { get; } = [];
 
+    private List<TaskItem> _allTasks = [];
+
+    public IReadOnlyList<string> FilterOptions { get; } = ["Все", "Активные", "Выполненные"];
+
+    [ObservableProperty]
+    public partial string SelectedFilter { get; set; } = "Все";
+
+    partial void OnSelectedFilterChanged(string value)
+    {
+        ApplyFilter();
+    }
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(AddCommand))]
     public partial string NewTaskTitle { get; set; } = string.Empty;
@@ -171,12 +183,30 @@ public partial class MainViewModel : ViewModelBase
     private async Task ReloadCoreAsync()
     {
         var tasks = await _api.GetAllAsync();
+        _allTasks = [.. tasks];
+        ApplyFilter();
+    }
+
+    private void ApplyFilter()
+    {
+        var previousSelectedId = SelectedTask?.Id;
+
+        IEnumerable<TaskItem> filtered = SelectedFilter switch
+        {
+            "Активные" => _allTasks.Where(t => !t.IsCompleted),
+            "Выполненные" => _allTasks.Where(t => t.IsCompleted),
+            _ => _allTasks
+        };
 
         SelectedTask = null;
         Tasks.Clear();
-        foreach (var task in tasks)
+        foreach (var task in filtered)
             Tasks.Add(task);
+
+        if (previousSelectedId is not null)
+            SelectedTask = Tasks.FirstOrDefault(t => t.Id == previousSelectedId);
     }
+
 
     private async Task RunAsync(Func<Task> action)
     {
