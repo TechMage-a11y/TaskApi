@@ -52,9 +52,8 @@
 					<DataTemplate x:DataType="models:TaskItem">
 						<Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
 							<CheckBox Grid.Column="0"
-                                      IsChecked="{Binding IsCompleted, Mode=OneWay}"
-                                      IsHitTestVisible="False"
-                                      Focusable="False" />
+									   IsChecked="{Binding IsCompleted, Mode=OneWay}"
+									   Click="OnTaskCheckBoxClick" />
 							<TextBlock Grid.Column="1"
                                        Text="{Binding Title}"
                                        VerticalAlignment="Center"

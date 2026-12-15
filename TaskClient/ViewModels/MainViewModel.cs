@@ -97,7 +97,11 @@ public partial class MainViewModel : ViewModelBase
         {
             Id = selected.Id,
             Title = title,
-            IsCompleted = EditIsCompleted
+            IsCompleted = EditIsCompleted,
+            Description = selected.Description,
+            Priority = selected.Priority,
+            CreatedAt = selected.CreatedAt,
+            UpdatedAt = selected.UpdatedAt
         };
 
         await RunAsync(async () =>
@@ -114,6 +118,38 @@ public partial class MainViewModel : ViewModelBase
             SelectedTask = Tasks.FirstOrDefault(t => t.Id == updated.Id);
         });
     }
+
+    public async Task ToggleCompletedAsync(TaskItem task, bool isCompleted)
+    {
+        var updated = new TaskItem
+        {
+            Id = task.Id,
+            Title = task.Title,
+            IsCompleted = isCompleted,
+            Description = task.Description,
+            Priority = task.Priority,
+            CreatedAt = task.CreatedAt,
+            UpdatedAt = task.UpdatedAt
+        };
+
+        await RunAsync(async () =>
+        {
+            var previousSelectedId = SelectedTask?.Id;
+            var ok = await _api.UpdateAsync(updated);
+            await ReloadCoreAsync();
+
+            if (!ok)
+            {
+                ErrorMessage = "Задача не найдена на сервере (404). Список обновлён.";
+                return;
+            }
+
+            if (previousSelectedId is not null)
+                SelectedTask = Tasks.FirstOrDefault(t => t.Id == previousSelectedId);
+        });
+    }
+
+
 
     [RelayCommand(CanExecute = nameof(CanEditSelected))]
     private async Task DeleteAsync()
