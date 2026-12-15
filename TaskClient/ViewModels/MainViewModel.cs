@@ -24,6 +24,14 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     public partial string SelectedFilter { get; set; } = "Все";
 
+    [ObservableProperty]
+    public partial string SearchQuery { get; set; } = string.Empty;
+
+    partial void OnSearchQueryChanged(string value)
+    {
+        ApplyFilter();
+    }
+
     partial void OnSelectedFilterChanged(string value)
     {
         ApplyFilter();
@@ -198,6 +206,12 @@ public partial class MainViewModel : ViewModelBase
             _ => _allTasks
         };
 
+        var query = SearchQuery.Trim();
+        if (query.Length > 0)
+        {
+            filtered = filtered.Where(t => t.Title.Contains(query, StringComparison.OrdinalIgnoreCase));
+        }
+
         SelectedTask = null;
         Tasks.Clear();
         foreach (var task in filtered)
@@ -206,6 +220,7 @@ public partial class MainViewModel : ViewModelBase
         if (previousSelectedId is not null)
             SelectedTask = Tasks.FirstOrDefault(t => t.Id == previousSelectedId);
     }
+
 
 
     private async Task RunAsync(Func<Task> action)
